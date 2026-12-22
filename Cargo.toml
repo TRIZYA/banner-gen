@@ -1,0 +1,12 @@
+[package]
+name = "banner-gen"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+axum = { version = "0.8", features = ["multipart"] }
+tokio = { version = "1", features = ["full"] }
+tower-http = { version = "0.6", features = ["fs"] }
+image = "0.25"
+imageproc = "0.25"
+ab_glyph = "0.2"

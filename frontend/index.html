@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#e8e8ec" />
+    <title>Banner Generator</title>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="wordmark" href="#top" aria-label="Banner Generator, halaman utama">
+          <span class="wordmark-mark" aria-hidden="true">BG</span>
+          <span>Banner <span class="wordmark-light">Generator</span></span>
+        </a>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false">
+          <span class="theme-symbol" aria-hidden="true">◐</span>
+          <span id="theme-label">Tema gelap</span>
+        </button>
+      </header>
+
+      <main class="workspace" id="top">
+        <form id="generator-form" novalidate>
+          <section class="panel form-section" aria-labelledby="screenshots-title">
+            <div class="section-heading">
+              <span class="section-index">01</span>
+              <div>
+                <h1 id="screenshots-title">Screenshot</h1>
+                <p>Empat gambar untuk menyusun tiga slide.</p>
+              </div>
+            </div>
+            <div class="upload-grid">
+              <div class="upload-field">
+                <label class="field-label" for="shot">Screenshot utama <span>Slide 1 &amp; 2</span></label>
+                <div class="dropzone" data-dropzone="shot">
+                  <input id="shot" type="file" accept="image/*" aria-label="Screenshot utama untuk slide 1 dan 2" />
+                  <span class="drop-icon" aria-hidden="true">+</span>
+                  <span class="drop-copy"><strong>Pilih atau jatuhkan gambar</strong><small>PNG, JPG, atau WebP</small></span>
+                </div>
+                <div class="file-list" data-file-list="shot"></div>
+                <p class="field-error" data-field-error="shot" aria-live="polite"></p>
+              </div>
+              <div class="upload-field">
+                <label class="field-label" for="shot1">Screenshot kiri atas <span>Slide 3</span></label>
+                <div class="dropzone" data-dropzone="shot1">
+                  <input id="shot1" type="file" accept="image/*" aria-label="Screenshot kiri atas untuk slide 3" />
+                  <span class="drop-icon" aria-hidden="true">+</span>
+                  <span class="drop-copy"><strong>Pilih atau jatuhkan gambar</strong><small>PNG, JPG, atau WebP</small></span>
+                </div>
+                <div class="file-list" data-file-list="shot1"></div>
+                <p class="field-error" data-field-error="shot1" aria-live="polite"></p>
+              </div>
+              <div class="upload-field">
+                <label class="field-label" for="shot2">Screenshot kiri bawah <span>Slide 3</span></label>
+                <div class="dropzone" data-dropzone="shot2">
+                  <input id="shot2" type="file" accept="image/*" aria-label="Screenshot kiri bawah untuk slide 3" />
+                  <span class="drop-icon" aria-hidden="true">+</span>
+                  <span class="drop-copy"><strong>Pilih atau jatuhkan gambar</strong><small>PNG, JPG, atau WebP</small></span>
+                </div>
+                <div class="file-list" data-file-list="shot2"></div>
+                <p class="field-error" data-field-error="shot2" aria-live="polite"></p>
+              </div>
+              <div class="upload-field">
+                <label class="field-label" for="shot3">Screenshot kanan bawah <span>Slide 3</span></label>
+                <div class="dropzone" data-dropzone="shot3">
+                  <input id="shot3" type="file" accept="image/*" aria-label="Screenshot kanan bawah untuk slide 3" />
+                  <span class="drop-icon" aria-hidden="true">+</span>
+                  <span class="drop-copy"><strong>Pilih atau jatuhkan gambar</strong><small>PNG, JPG, atau WebP</small></span>
+                </div>
+                <div class="file-list" data-file-list="shot3"></div>
+                <p class="field-error" data-field-error="shot3" aria-live="polite"></p>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel form-section" aria-labelledby="logos-title">
+            <div class="section-heading">
+              <span class="section-index">02</span>
+              <div>
+                <h2 id="logos-title">Logo</h2>
+                <p>Maksimal lima file. Urutan menentukan posisi di slide.</p>
+              </div>
+            </div>
+            <div class="upload-field">
+              <label class="field-label" for="logo">Logo proyek <span>Slide 1 &amp; 3</span></label>
+              <div class="dropzone" data-dropzone="logo">
+                <input id="logo" type="file" accept="image/png,image/webp,image/jpeg" multiple aria-label="Pilih hingga lima logo" />
+                <span class="drop-icon" aria-hidden="true">+</span>
+                <span class="drop-copy"><strong>Pilih atau jatuhkan logo</strong><small>PNG transparan direkomendasikan</small></span>
+              </div>
+              <div class="file-list logo-list" data-file-list="logo" aria-label="Urutan logo"></div>
+              <p class="field-error" data-field-error="logo" aria-live="polite"></p>
+            </div>
+          </section>
+
+          <section class="panel form-section" aria-labelledby="backgrounds-title">
+            <div class="section-heading">
+              <span class="section-index">03</span>
+              <div>
+                <h2 id="backgrounds-title">Background</h2>
+                <p>Opsional. Kosongkan untuk memakai background bawaan.</p>
+              </div>
+            </div>
+            <div class="upload-grid background-grid">
+              <div class="upload-field">
+                <label class="field-label" for="bg1">Background slide 1</label>
+                <div class="dropzone dropzone-compact" data-dropzone="bg1">
+                  <input id="bg1" type="file" accept="image/*" aria-label="Background slide 1, opsional" />
+                  <span class="drop-icon" aria-hidden="true">+</span>
+                  <span class="drop-copy"><strong>Pilih background</strong><small>Opsional</small></span>
+                </div>
+                <div class="file-list" data-file-list="bg1"></div>
+                <p class="field-error" data-field-error="bg1" aria-live="polite"></p>
+              </div>
+              <div class="upload-field">
+                <label class="field-label" for="bg2">Background slide 2</label>
+                <div class="dropzone dropzone-compact" data-dropzone="bg2">
+                  <input id="bg2" type="file" accept="image/*" aria-label="Background slide 2, opsional" />
+                  <span class="drop-icon" aria-hidden="true">+</span>
+                  <span class="drop-copy"><strong>Pilih background</strong><small>Opsional</small></span>
+                </div>
+                <div class="file-list" data-file-list="bg2"></div>
+                <p class="field-error" data-field-error="bg2" aria-live="polite"></p>
+              </div>
+              <div class="upload-field">
+                <label class="field-label" for="bg3">Background slide 3</label>
+                <div class="dropzone dropzone-compact" data-dropzone="bg3">
+                  <input id="bg3" type="file" accept="image/*" aria-label="Background slide 3, opsional" />
+                  <span class="drop-icon" aria-hidden="true">+</span>
+                  <span class="drop-copy"><strong>Pilih background</strong><small>Opsional</small></span>
+                </div>
+                <div class="file-list" data-file-list="bg3"></div>
+                <p class="field-error" data-field-error="bg3" aria-live="polite"></p>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel form-section" aria-labelledby="text-title">
+            <div class="section-heading">
+              <span class="section-index">04</span>
+              <div>
+                <h2 id="text-title">Teks</h2>
+                <p>Konten teks hanya digunakan pada slide pertama.</p>
+              </div>
+            </div>
+            <div class="text-grid">
+              <label class="text-field" for="title">Nama aplikasi
+                <input id="title" name="title" type="text" value="Jernih-App" maxlength="48" />
+              </label>
+              <label class="text-field" for="heading">Judul
+                <textarea id="heading" name="heading" rows="2">Aplikasi AI Image Restorer &amp;
+Upscaler Dibangun menggunakan</textarea>
+              </label>
+              <label class="text-field" for="highlight">Sorotan
+                <input id="highlight" name="highlight" type="text" value="React, ONNX Runtime, dan WebGPU." />
+              </label>
+              <label class="text-field" for="desc">Deskripsi
+                <textarea id="desc" name="desc" rows="4">Aplikasi Berbasis Web Untuk Memperjelas Gambar Blur,
+Beresolusi Kecil, Atau Rusak Akibat Kompresi. Seluruh Proses
+Pemulihan Foto, Ilustrasi, Dan Dokumen Berjalan Sepenuhnya
+Di Browser Pengguna Tanpa Perlu Mengunggah Data Ke Server.</textarea>
+              </label>
+            </div>
+          </section>
+
+          <div class="form-actions">
+            <p id="form-status" class="form-status" role="status" aria-live="polite"></p>
+            <button class="generate-button" id="generate-button" type="submit">
+              <span aria-hidden="true">✦</span> Buat 3 slide
+            </button>
+          </div>
+        </form>
+
+        <aside class="preview-column" aria-labelledby="preview-title">
+          <div class="preview-heading">
+            <div>
+              <p class="eyebrow">HASIL</p>
+              <h2 id="preview-title">Preview slide</h2>
+            </div>
+            <span class="slide-count">03</span>
+          </div>
+          <div class="slide-list">
+            <article class="slide-card" data-slide="1">
+              <div class="slide-card-heading"><h3>Slide 01</h3><span data-slide-status>Belum dibuat</span></div>
+              <div class="slide-frame">
+                <div class="slide-empty"><span aria-hidden="true">01</span><small>Preview 16:9</small></div>
+                <img alt="Hasil banner slide 1" hidden />
+                <div class="slide-loading" hidden><span class="spinner" aria-hidden="true"></span><span>Membuat slide…</span></div>
+                <div class="slide-error" role="alert" hidden></div>
+              </div>
+              <a class="download-link" download="slide1.png" hidden><span aria-hidden="true">↓</span> Unduh PNG</a>
+            </article>
+            <article class="slide-card" data-slide="2">
+              <div class="slide-card-heading"><h3>Slide 02</h3><span data-slide-status>Belum dibuat</span></div>
+              <div class="slide-frame">
+                <div class="slide-empty"><span aria-hidden="true">02</span><small>Preview 16:9</small></div>
+                <img alt="Hasil banner slide 2" hidden />
+                <div class="slide-loading" hidden><span class="spinner" aria-hidden="true"></span><span>Membuat slide…</span></div>
+                <div class="slide-error" role="alert" hidden></div>
+              </div>
+              <a class="download-link" download="slide2.png" hidden><span aria-hidden="true">↓</span> Unduh PNG</a>
+            </article>
+            <article class="slide-card" data-slide="3">
+              <div class="slide-card-heading"><h3>Slide 03</h3><span data-slide-status>Belum dibuat</span></div>
+              <div class="slide-frame">
+                <div class="slide-empty"><span aria-hidden="true">03</span><small>Preview 16:9</small></div>
+                <img alt="Hasil banner slide 3" hidden />
+                <div class="slide-loading" hidden><span class="spinner" aria-hidden="true"></span><span>Membuat slide…</span></div>
+                <div class="slide-error" role="alert" hidden></div>
+              </div>
+              <a class="download-link" download="slide3.png" hidden><span aria-hidden="true">↓</span> Unduh PNG</a>
+            </article>
+          </div>
+        </aside>
+      </main>
+      <footer class="page-footer"><span>Banner Generator</span><span>1920 × 1080 PNG</span></footer>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

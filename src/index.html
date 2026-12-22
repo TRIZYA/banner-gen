@@ -1,0 +1,73 @@
+<!doctype html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Banner Generator</title>
+<style>
+:root{color-scheme:light dark}
+body{font-family:sans-serif;max-width:720px;margin:auto;padding:16px}
+label{display:block;margin:10px 0}
+input,textarea{display:block;width:100%;box-sizing:border-box}
+img{max-width:100%}
+button{padding:10px 20px}
+</style>
+<h2>Banner Generator</h2>
+
+<form id="f">
+<label>Screenshot utama (slide 1 dan 2)<input type="file" name="shot" accept="image/*" required></label>
+<label>Slide 3: screenshot kiri atas<input type="file" name="shot1" accept="image/*" required></label>
+<label>Slide 3: screenshot kiri bawah<input type="file" name="shot2" accept="image/*" required></label>
+<label>Slide 3: screenshot kanan bawah<input type="file" name="shot3" accept="image/*" required></label>
+<label>Logo, urut sesuai posisi, maks. 5 (slide 1 dan 3)<input type="file" name="logo" accept="image/png,image/webp" multiple></label>
+<label>Background 1 (opsional)<input type="file" name="bg1" accept="image/*"></label>
+<label>Background 2 (opsional)<input type="file" name="bg2" accept="image/*"></label>
+<label>Background 3 (opsional)<input type="file" name="bg3" accept="image/*"></label>
+<label>Nama aplikasi<input name="title" value="Jernih-App"></label>
+<label>Judul<textarea name="heading" rows="2">Aplikasi AI Image Restorer &amp;
+Upscaler Dibangun menggunakan</textarea></label>
+<label>Sorotan<input name="highlight" value="React, ONNX Runtime, dan WebGPU."></label>
+<label>Deskripsi<textarea name="desc" rows="4">Aplikasi Berbasis Web Untuk Memperjelas Gambar Blur,
+Beresolusi Kecil, Atau Rusak Akibat Kompresi. Seluruh Proses
+Pemulihan Foto, Ilustrasi, Dan Dokumen Berjalan Sepenuhnya
+Di Browser Pengguna Tanpa Perlu Mengunggah Data Ke Server.</textarea></label>
+<button>Generate</button>
+</form>
+<p id="msg"></p>
+
+<p><a id="dl1" download="slide1.png" hidden>Unduh slide 1</a></p><img id="img1">
+<p><a id="dl2" download="slide2.png" hidden>Unduh slide 2</a></p><img id="img2">
+<p><a id="dl3" download="slide3.png" hidden>Unduh slide 3</a></p><img id="img3">
+
+<script>
+const slides = [
+  {url: '/generate',  bg: 'bg1', fields: ['shot', 'logo', 'title', 'heading', 'highlight', 'desc']},
+  {url: '/generate2', bg: 'bg2', fields: ['shot']},
+  {url: '/generate3', bg: 'bg3', fields: ['shot1', 'shot2', 'shot3', 'logo']},
+];
+
+f.onsubmit = async e => {
+  e.preventDefault();
+  const input = new FormData(f), button = f.querySelector('button'), errors = [];
+  button.disabled = true;
+  for (const [i, slide] of slides.entries()) {
+    const n = i + 1;
+    const img = document.getElementById('img' + n), dl = document.getElementById('dl' + n);
+    img.removeAttribute('src');
+    dl.hidden = true;
+    msg.textContent = `Memproses slide ${n}…`;
+    const data = new FormData();
+    for (const name of slide.fields) {
+      for (const value of input.getAll(name)) data.append(name, value);
+    }
+    data.append('bg', input.get(slide.bg));
+    try {
+      const r = await fetch(slide.url, {method: 'POST', body: data});
+      if (!r.ok) { errors.push(`Slide ${n}: ${r.status} ${await r.text()}`); continue; }
+      img.src = dl.href = URL.createObjectURL(await r.blob());
+      dl.hidden = false;
+    } catch {
+      errors.push(`Slide ${n}: gagal terhubung ke server`);
+    }
+  }
+  msg.textContent = errors.join(' | ');
+  button.disabled = false;
+};
+</script>
