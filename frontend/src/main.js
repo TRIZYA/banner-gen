@@ -207,8 +207,17 @@ async function generateSlide(slide, index) {
   setSlideState(index, 'loading');
   try {
     const entries = Object.fromEntries(await Promise.all(slide.fields.filter((field) => fileFields.includes(field)).map(async (field) => [field, await Promise.all(filesByField.get(field).map(async (entry) => (await prepareUpload(entry.file, field === 'logo')).arrayBuffer()))])));
+    const logoBuffers = entries.logo ?? [];
+    const logoBytes = new Uint8Array(logoBuffers.reduce((total, bytes) => total + 4 + bytes.byteLength, 0));
+    let logoOffset = 0;
+    for (const bytes of logoBuffers) {
+      logoBytes.set(new Uint8Array(new Uint32Array([bytes.byteLength]).buffer), logoOffset);
+      logoOffset += 4;
+      logoBytes.set(new Uint8Array(bytes), logoOffset);
+      logoOffset += bytes.byteLength;
+    }
     const background = filesByField.get(slide.background)[0];
-    const payload = { id: ++requestId, kind: slide.kind, shot: entries.shot?.[0], shot1: entries.shot1?.[0], shot2: entries.shot2?.[0], shot3: entries.shot3?.[0], logos: entries.logo?.[0], bg: background ? await (await prepareUpload(background.file, false)).arrayBuffer() : new ArrayBuffer(0) };
+    const payload = { id: ++requestId, kind: slide.kind, shot: entries.shot?.[0], shot1: entries.shot1?.[0], shot2: entries.shot2?.[0], shot3: entries.shot3?.[0], logos: logoBytes.buffer, bg: background ? await (await prepareUpload(background.file, false)).arrayBuffer() : new ArrayBuffer(0) };
     if (slide.kind === 'slide1') Object.assign(payload, { title: form.elements.title.value, heading: form.elements.heading.value, highlight: form.elements.highlight.value, desc: form.elements.desc.value, titleFont: await (await fetch('/assets/Cabin.ttf')).arrayBuffer(), headingFont: await (await fetch('/assets/LibreFranklin-SemiBold.ttf')).arrayBuffer(), descFont: await (await fetch('/assets/LibreFranklin-Medium.ttf')).arrayBuffer() });
     const result = await new Promise((resolve, reject) => {
       pending.set(payload.id, { resolve, reject });
