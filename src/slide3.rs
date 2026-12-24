@@ -66,7 +66,7 @@ pub fn render(shots: [&DynamicImage; 3], logos: &[DynamicImage], bg: &DynamicIma
     imageops::overlay(&mut canvas, &layer, 0, 0);
 
     let mut png = Cursor::new(Vec::new());
-    canvas.write_to(&mut png, image::ImageFormat::Png)?;
+    canvas.write_to(&mut png, image::ImageFormat::Png).map_err(|e| e.to_string())?;
     Ok(png.into_inner())
 }
 

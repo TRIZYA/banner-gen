@@ -35,6 +35,6 @@ pub fn render(shot: &image::DynamicImage, bg: &image::DynamicImage) -> Result<Ve
     imageops::overlay(&mut canvas, &fitted, X as i64, Y as i64);
 
     let mut png = Cursor::new(Vec::new());
-    canvas.write_to(&mut png, image::ImageFormat::Png)?;
+    canvas.write_to(&mut png, image::ImageFormat::Png).map_err(|e| e.to_string())?;
         Ok(png.into_inner())
 }
