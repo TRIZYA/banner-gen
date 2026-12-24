@@ -3,53 +3,23 @@ import './style.css';
 const form = document.querySelector('#generator-form');
 const generateButton = document.querySelector('#generate-button');
 const formStatus = document.querySelector('#form-status');
+const worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
+let requestId = 0;
+const pending = new Map();
+worker.addEventListener('message', ({ data }) => {
+  const request = pending.get(data.id);
+  if (!request) return;
+  pending.delete(data.id);
+  if (data.error) request.reject(new Error(data.error));
+  else request.resolve(new Uint8Array(data.result));
+});
 const themeToggle = document.querySelector('#theme-toggle');
 const themeLabel = document.querySelector('#theme-label');
-
-const fileFields = ['shot', 'shot1', 'shot2', 'shot3', 'logo', 'bg1', 'bg2', 'bg3'];
-const filesByField = new Map(fileFields.map((name) => [name, []]));
 const slides = [
-  { endpoint: '/generate', fields: ['shot', 'logo', 'title', 'heading', 'highlight', 'desc'], background: 'bg1' },
-  { endpoint: '/generate2', fields: ['shot'], background: 'bg2' },
-  { endpoint: '/generate3', fields: ['shot1', 'shot2', 'shot3', 'logo'], background: 'bg3' },
+  { kind: 'slide1', fields: ['shot', 'logo', 'title', 'heading', 'highlight', 'desc'], background: 'bg1' },
+  { kind: 'slide2', fields: ['shot'], background: 'bg2' },
+  { kind: 'slide3', fields: ['shot1', 'shot2', 'shot3', 'logo'], background: 'bg3' },
 ];
-const requiredImages = ['shot', 'shot1', 'shot2', 'shot3'];
-let draggedLogoIndex = null;
-let generationInProgress = false;
-const MAX_TRANSFER_BYTES = 4_500_000;
-const MAX_IMAGE_DIMENSION = 2400;
-
-function effectiveTheme() {
-  const explicitTheme = document.documentElement.dataset.theme;
-  if (explicitTheme) return explicitTheme;
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-}
-
-function updateThemeButton() {
-  const isDark = effectiveTheme() === 'dark';
-  themeLabel.textContent = isDark ? 'Tema terang' : 'Tema gelap';
-  themeToggle.setAttribute('aria-label', isDark ? 'Ganti ke tema terang' : 'Ganti ke tema gelap');
-  themeToggle.setAttribute('aria-pressed', String(isDark));
-}
-
-try {
-  const savedTheme = localStorage.getItem('banner-gen-theme');
-  if (savedTheme === 'light' || savedTheme === 'dark') document.documentElement.dataset.theme = savedTheme;
-} catch {
-  // Tema tetap bisa diganti untuk sesi ini jika penyimpanan browser dibatasi.
-}
-updateThemeButton();
-
-themeToggle.addEventListener('click', () => {
-  const nextTheme = effectiveTheme() === 'dark' ? 'light' : 'dark';
-  document.documentElement.dataset.theme = nextTheme;
-  try {
-    localStorage.setItem('banner-gen-theme', nextTheme);
-  } catch {
-    // Pilihan tema berlaku sampai halaman ditutup.
-  }
-  updateThemeButton();
-});
 
 function syncInputFiles(fieldName) {
   const input = document.getElementById(fieldName);
@@ -236,45 +206,15 @@ function setSlideState(index, state, message = '') {
 async function generateSlide(slide, index) {
   setSlideState(index, 'loading');
   try {
-    const data = new FormData();
-    let requestBytes = 0;
-    for (const fieldName of slide.fields) {
-      if (fileFields.includes(fieldName)) {
-        for (const entry of filesByField.get(fieldName)) {
-          const file = await prepareUpload(entry.file, fieldName === 'logo');
-          requestBytes += file.size;
-          data.append(fieldName, file, entry.file.name);
-        }
-      } else {
-        const value = form.elements.namedItem(fieldName).value;
-        requestBytes += new Blob([value]).size;
-        data.append(fieldName, value);
-      }
-    }
+    const entries = Object.fromEntries(await Promise.all(slide.fields.filter((field) => fileFields.includes(field)).map(async (field) => [field, await Promise.all(filesByField.get(field).map(async (entry) => (await prepareUpload(entry.file, field === 'logo')).arrayBuffer()))])));
     const background = filesByField.get(slide.background)[0];
-    if (background) {
-      const file = await prepareUpload(background.file, false);
-      requestBytes += file.size;
-      data.append('bg', file, background.file.name);
-    }
-
-    if (requestBytes > MAX_TRANSFER_BYTES) {
-      const message = `Request slide ${index + 1} terlalu besar (${formatBytes(requestBytes)}). Pilih gambar yang lebih kecil.`;
-      setSlideState(index, 'error', message);
-      return false;
-    }
-
-    const response = await fetch(slide.endpoint, { method: 'POST', body: data });
-    if (!response.ok) {
-      const detail = (await response.text()).trim();
-      throw new Error(detail || `Server mengembalikan status ${response.status}.`);
-    }
-    const result = await response.blob();
-    if (result.size > MAX_TRANSFER_BYTES) {
-      setSlideState(index, 'error', `Hasil slide ${index + 1} terlalu besar (${formatBytes(result.size)}).`);
-      return false;
-    }
-    const imageUrl = URL.createObjectURL(result);
+    const payload = { id: ++requestId, kind: slide.kind, shot: entries.shot?.[0], shot1: entries.shot1?.[0], shot2: entries.shot2?.[0], shot3: entries.shot3?.[0], logos: entries.logo?.[0], bg: background ? await (await prepareUpload(background.file, false)).arrayBuffer() : new ArrayBuffer(0) };
+    if (slide.kind === 'slide1') Object.assign(payload, { title: form.elements.title.value, heading: form.elements.heading.value, highlight: form.elements.highlight.value, desc: form.elements.desc.value, titleFont: await (await fetch('/assets/Cabin.ttf')).arrayBuffer(), headingFont: await (await fetch('/assets/LibreFranklin-SemiBold.ttf')).arrayBuffer(), descFont: await (await fetch('/assets/LibreFranklin-Medium.ttf')).arrayBuffer() });
+    const result = await new Promise((resolve, reject) => {
+      pending.set(payload.id, { resolve, reject });
+      worker.postMessage(payload, Object.values(payload).filter((value) => value instanceof ArrayBuffer));
+    });
+    const imageUrl = URL.createObjectURL(new Blob([result], { type: 'image/png' }));
     const card = document.querySelector(`[data-slide="${index + 1}"]`);
     const image = card.querySelector('img');
     const oldUrl = image.dataset.objectUrl;
