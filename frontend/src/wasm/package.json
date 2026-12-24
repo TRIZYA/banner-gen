@@ -1,0 +1,15 @@
+{
+  "name": "banner-gen",
+  "type": "module",
+  "version": "0.1.0",
+  "files": [
+    "banner_gen_bg.wasm",
+    "banner_gen.js",
+    "banner_gen.d.ts"
+  ],
+  "main": "banner_gen.js",
+  "types": "banner_gen.d.ts",
+  "sideEffects": [
+    "./snippets/*"
+  ]
+}

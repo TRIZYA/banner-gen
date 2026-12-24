@@ -4,15 +4,15 @@ Aplikasi web untuk membuat 3 slide presentasi proyek (PNG 1920×1080) dari scree
 
 ## Tech stack
 - Frontend: Vite + JavaScript biasa (tanpa framework)
-- Backend: Rust, Axum, `image`, `imageproc`, `ab_glyph`
-- Deploy: Docker di Vercel (`Dockerfile.vercel`)
+- Renderer: Rust WebAssembly, `image`, `imageproc`, `ab_glyph`
+- Deploy: static Vite site di Vercel
 
 ## Slide
 | Slide | Isi | Endpoint |
 |---|---|---|
-| 1 | Nama aplikasi, screenshot memudar, logo, judul, sorotan, deskripsi | `POST /generate` |
-| 2 | Screenshot besar di atas background2 | `POST /generate2` |
-| 3 | Tiga screenshot dan logo | `POST /generate3` |
+| 1 | Nama aplikasi, screenshot memudar, logo, judul, sorotan, deskripsi | Web Worker |
+| 2 | Screenshot besar di atas background2 | Web Worker |
+| 3 | Tiga screenshot dan logo | Web Worker |
 
 Field multipart: `shot`, `shot1`, `shot2`, `shot3`, `logo` (maks. 5, urutan menentukan posisi), `bg`, `title`, `heading`, `highlight`, `desc`.
 
@@ -32,5 +32,5 @@ cd frontend && npm install && npm run dev  # frontend, port 5173
 ```
 
 ## Catatan
-- Font komersial (Franklin Gothic, Humanst521) disediakan sendiri dan tidak di-commit ke repo publik.
-- Vercel membatasi request dan response 4,5 MB.
+- Semua gambar diproses lokal di browser; server tidak menerima upload gambar.
+- Font yang dipakai adalah Libre Franklin dan Cabin dari Google Fonts, berlisensi OFL.

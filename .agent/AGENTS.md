@@ -6,7 +6,7 @@ Baca `README.md`, `UI.md`, dan `ROADMAP.md` sebelum bekerja. Periksa kode aktual
 Inspect → Plan → Implement → Preview → Evaluate → Refine → Verify
 
 ## Perintah
-- Backend: `cargo run --release` (port 3000), cek dengan `cargo check`.
+- WASM: `wasm-pack build --target web --release`.
 - Frontend (di `frontend/`): `npm run dev` (port 5173), `npm run build` hanya di akhir.
 - Cek dulu apakah server sudah jalan; pakai HMR, jangan jalankan server kedua.
 
@@ -19,13 +19,12 @@ Inspect → Plan → Implement → Preview → Evaluate → Refine → Verify
 ## Batasan
 Boleh tanpa bertanya: membaca file, mengubah `frontend/`, menjalankan server dan pemeriksaan.
 
-Tanya dulu: menambah dependency, mengubah file `.rs`, `Cargo.toml`, `Dockerfile.vercel`, deploy, commit, push.
+Tanya dulu: menambah dependency, deploy, commit, push.
 
 Jangan pernah:
 - mengubah hasil gambar (posisi, warna, font slide) saat mengerjakan UI;
-- mengganti nama field atau endpoint;
-- commit font, `.env`, atau token;
-- menghapus isi `assets/`;
+- mengganti nama field;
+- commit `.env` atau token;
 - mengaku sudah menguji sesuatu yang belum dijalankan.
 
 ## Selesai jika

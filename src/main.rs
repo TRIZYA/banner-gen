@@ -1,51 +1,5 @@
 fn main() {}
 
-use ab_glyph::{Font, FontVec, ScaleFont};
-use axum::{
-    extract::{DefaultBodyLimit, Multipart},
-    http::{header, StatusCode},
-    response::IntoResponse,
-    routing::post,
-    Router,
-};
-use image::{imageops, imageops::FilterType, DynamicImage, GrayImage, Luma, Rgba, RgbaImage};
-use imageproc::drawing::{draw_text_mut, text_size};
-use std::{collections::HashMap, io::Cursor};
-use tower_http::services::ServeDir;
-
-type Error = Box<dyn std::error::Error + Send + Sync>;
-type Rgb = [u8; 3];
-
-const W: u32 = 1920;
-const H: u32 = 1080;
-const WHITE: Rgb = [255, 255, 255];
-const TEAL: Rgb = [14, 222, 173];
-const CYAN: Rgb = [7, 140, 190];
-const BLUE: Rgb = [8, 22, 205];
-const NAVY: Rgb = [2, 10, 24];
-
-const GLOW: f32 = 0.18; // kekuatan cahaya putih, 0.0 = mati
-// Penebalan title. Jika title.ttf sudah Bold, sisakan [(0, 0)] dan ubah angka 5 jadi 1.
-const TITLE_STROKE: [(i32, i32); 5] = [(0, 0), (1, 0), (2, 0), (0, 1), (1, 1)];
-
-#[tokio::main]
-async fn main() -> Result<(), Error> {
-    let port = std::env::var("PORT")
-        .ok()
-        .and_then(|value| value.parse::<u16>().ok())
-        .unwrap_or(3000);
-    let app = Router::new()
-        .route("/generate", post(generate))
-        .merge(slide2::routes()) 
-        .merge(slide3::routes())
-        .fallback_service(ServeDir::new("frontend/dist").append_index_html_on_directories(true))
-        .layer(DefaultBodyLimit::max(4_500_000));
-    let listener = tokio::net::TcpListener::bind(("0.0.0.0", port)).await?;
-    println!("Buka http://0.0.0.0:{port}");
-    axum::serve(listener, app).await?;
-    Ok(())
-}
-
 async fn generate(form: Multipart) -> impl IntoResponse {
     match build(form).await {
         Ok(png) => ([(header::CONTENT_TYPE, "image/png")], png).into_response(),
