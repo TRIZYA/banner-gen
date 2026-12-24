@@ -4,7 +4,8 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite --host 127.0.0.1",
+    "wasm": "cd .. && wasm-pack build --target web --release --out-dir frontend/src/wasm",
+    "dev": "npm run wasm && vite --host 127.0.0.1",
     "build": "vite build"
   },
   "devDependencies": {

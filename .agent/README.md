@@ -28,8 +28,17 @@ banner-gen/
 ## Menjalankan
 ```bash
 cargo run --release                        # backend, port 3000
-cd frontend && npm install && npm run dev  # frontend, port 5173
+cd frontend
+npm install
+npm run dev       # build WASM lalu jalankan Vite
+npm run wasm      # build ulang WASM setelah mengubah file .rs
 ```
+
+`npm run dev` menjalankan `wasm-pack build --target web --release` dari root
+project sebelum Vite dimulai. Setelah perubahan Rust saat Vite sudah berjalan,
+jalankan `npm run wasm` di terminal lain lalu refresh browser.
+
+Untuk build deployment, jalankan `./scripts/build-vercel.sh` dari root project.
 
 ## Catatan
 - Semua gambar diproses lokal di browser; server tidak menerima upload gambar.
