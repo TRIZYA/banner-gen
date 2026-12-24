@@ -3,10 +3,11 @@ name = "banner-gen"
 version = "0.1.0"
 edition = "2021"
 
+[lib]
+crate-type = ["cdylib", "rlib"]
+
 [dependencies]
-axum = { version = "0.8", features = ["multipart"] }
-tokio = { version = "1", features = ["full"] }
-tower-http = { version = "0.6", features = ["fs"] }
-image = "0.25"
-imageproc = "0.25"
+wasm-bindgen = "0.2"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"] }
+imageproc = { version = "0.25", default-features = false }
 ab_glyph = "0.2"

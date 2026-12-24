@@ -1,5 +1,4 @@
-mod slide2;
-mod slide3;
+fn main() {}
 
 use ab_glyph::{Font, FontVec, ScaleFont};
 use axum::{
